@@ -1747,3 +1747,47 @@ html:not(.dark) .mm { background-color: #f3f7ff; }
 }
 @keyframes mhOut { to { transform: translate3d(0, -70px, 0); opacity: 0; } }
 @keyframes mhWall { to { transform: translate3d(0, 90px, 0) scale(1.04); opacity: .55; } }
+
+/* 실무 프로젝트 상세: 개요 · 구조도 · 기능 설명 */
+.pm-ov-h { display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 800; letter-spacing: -.035em; }
+.pm-ov-h::before { content: ""; width: 4px; height: 18px; border-radius: 4px; background: var(--pm-c); }
+.pm-ov-flow { display: grid; gap: 8px; }
+.pm-ov-flow li { position: relative; display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 14px; font-size: 14.5px; font-weight: 700; letter-spacing: -.02em; background: color-mix(in srgb, var(--pm-c) 9%, transparent); }
+.pm-ov-flow b { display: grid; place-items: center; width: 22px; height: 22px; flex: none; border-radius: 999px; font-size: 12px; color: var(--pm-fg, #fff); background: var(--pm-c); }
+@media (min-width: 768px) { .pm-ov-flow { grid-template-columns: repeat(5, minmax(0, 1fr)); } .pm-ov-flow li { padding: 12px 10px; } }
+.pm-arch section { padding: 18px 20px; border-radius: 20px; background: #fff; border: 1px solid rgba(25,31,40,.1); }
+.dark .pm-arch section { background: #111a38; border-color: rgba(255,255,255,.1); }
+.pm-arch section.pm-arch-main { border: 1.5px solid var(--pm-c); }
+.pm-arch header { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 16px; letter-spacing: -.02em; }
+.pm-arch header svg { color: var(--color-accent); font-size: 14px; }
+.pm-arch header b { font-weight: 800; }
+.pm-arch header span { font-size: 13.5px; font-weight: 700; color: var(--color-accent); }
+.pm-arch-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.pm-arch-tags li { padding: 7px 13px; border-radius: 10px; font-size: 14px; font-weight: 700; letter-spacing: -.02em; background: color-mix(in srgb, var(--color-ink) 6%, transparent); }
+.pm-arch-ar { display: grid; place-items: center; height: 34px; font-size: 13px; color: var(--color-mute); }
+.pm-how { border-top: 1px solid var(--color-line); }
+.pm-how > div { display: grid; gap: 6px; padding: 15px 0; border-bottom: 1px solid var(--color-line); }
+.pm-how dt { display: flex; align-items: center; gap: 8px; height: 27px; font-size: 14.5px; font-weight: 800; }
+.pm-how dt svg { color: var(--color-accent); font-size: 13px; }
+.pm-how dd { font-size: 15px; line-height: 1.8; color: color-mix(in srgb, var(--color-ink) 80%, transparent); }
+@media (min-width: 768px) { .pm-how > div { grid-template-columns: 78px minmax(0, 1fr); } }
+.pm-num { counter-reset: n; display: grid; gap: 9px; }
+.pm-num li { counter-increment: n; display: flex; gap: 11px; font-size: 15.5px; line-height: 1.75; color: color-mix(in srgb, var(--color-ink) 85%, transparent); }
+.pm-num li::before { content: counter(n); flex: none; display: grid; place-items: center; width: 22px; height: 22px; margin-top: 3px; border-radius: 999px; font-size: 12px; font-weight: 800; background: color-mix(in srgb, var(--color-ink) 9%, transparent); }
+
+/* 대표 프로젝트 설명 칸의 자리를 모든 장면에서 같게 맞춤 (첫 장면 .st-chap 기준: 왼쪽 6vw, 위 70px 여유) */
+.chp-in { max-width: none; }
+@media (min-width: 761px) { .chp:not(.chp-static) .chp-text { padding-top: 70px; } .chp-tilt { max-width: 130vh; margin-inline: auto; } }
+.st-lap-win { background: #e3d5c5; box-shadow: 0 40px 80px -40px rgba(70,40,20,.5); }
+@media (min-width: 761px) and (min-aspect-ratio: 4/5) { .st-slot-r { right: 3vw; width: min(53vw, 980px, 104vh); } }
+.st-br { display: none; }
+@media (max-width: 760px), (max-aspect-ratio: 4/5) and (max-width: 1100px) { .st-br { display: inline; } }
+/* 상세 창: 프로젝트 규모 숫자 */
+.pm-scale { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 20px; }
+.pm-scale li { padding: 18px 18px 16px; border-radius: 20px; }
+.pm-scale p { font-size: 15px; font-weight: 700; color: color-mix(in srgb, var(--color-ink) 70%, transparent); }
+.pm-scale b { margin-right: 2px; font-size: 34px; font-weight: 800; letter-spacing: -.05em; line-height: 1.15; color: var(--color-ink); }
+.pm-scale strong { display: block; margin-top: 4px; font-size: 15.5px; font-weight: 800; }
+.pm-scale span { display: block; margin-top: 2px; font-size: 13.5px; line-height: 1.5; color: color-mix(in srgb, var(--color-ink) 70%, transparent); }
+@media (max-width: 767px) { .pm-scale-3 li:last-child { grid-column: 1 / -1; } }
+@media (min-width: 768px) { .pm-scale-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .pm-scale-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }

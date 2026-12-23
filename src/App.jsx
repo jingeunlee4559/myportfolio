@@ -15,7 +15,7 @@ import Cursor from "./components/Cursor";
 // 방명록은 Firebase를 쓰므로 필요할 때 따로 불러옵니다. (첫 화면 JS 크기 줄이기)
 const CommentBoard = lazy(() => import("./components/CommentBoard"));
 
-// 인트로 → 히어로(프로젝트 화면 벽) → 대표 프로젝트 4개(최신순: Talaria → YOLO → 웨딩플랜 → AI 신호등) → 그 밖의 프로젝트
+// 인트로 → 히어로(프로젝트 화면 벽) → 대표 프로젝트(실무 2개 → Talaria → YOLO) → 그 밖의 프로젝트
 // → 02 소개 → 03 기술(밤하늘) → 04 방명록 → 마무리. 히어로의 파란 마침표(Guide)가 이 모든 장면을 따라 내려갑니다. main이 위로 걷히면서 아래에 깔린 Footer가 드러납니다.
 export default function App({ Featured }) {
   return (

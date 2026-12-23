@@ -14,7 +14,7 @@ const PANEL = lite
   ? { initial: false, animate: { opacity: 1 }, exit: { opacity: 0, transition: { duration: 0 } } }
   : { initial: { clipPath: "circle(0% at calc(100% - 46px) 44px)" }, animate: { clipPath: "circle(150% at calc(100% - 46px) 44px)" }, exit: { clipPath: "circle(0% at calc(100% - 46px) 44px)", transition: { duration: 0.5, ease: [0.7, 0, 0.84, 0] } }, transition: { duration: 0.75, ease: [0.16, 1, 0.3, 1] } };
 
-const DESC = { project: "대표 프로젝트 4개 · 그 밖의 프로젝트", about: "걸어온 길 · 수상", skill: "직접 써 본 기술", board: "의견 남기기" };
+const DESC = { project: "실무 2개 · 교육과정 프로젝트 8개", about: "걸어온 길 · 수상", skill: "직접 써 본 기술", board: "의견 남기기" };
 
 // 휴대폰·태블릿 메뉴: 화면을 덮는 판 위에 큰 글자 메뉴 4개(번호 · 이름 · 설명 · 화살표)가 위에서부터 차례로 놓입니다.
 // 지금 보고 있는 섹션 옆에는 파란 마침표가 찍혀 있습니다.

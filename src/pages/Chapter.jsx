@@ -1,14 +1,12 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { FaArrowRight } from "react-icons/fa6";
 import { gsap, narrow } from "../lib/gsap";
 import { guideZone } from "../lib/guide";
 import { STATIC_LAYOUT, LITE_STATIC, LITE_FX as lite, stableVH } from "../lib/env";
 
 // 휴대폰·태블릿에서는 고정 없이 일반 스크롤로 보여줍니다. (내려오면서 한 번 나타나기만)
 const reduced = STATIC_LAYOUT || LITE_STATIC;
-import { projects } from "../data/projects";
 import { THEMES } from "../data/themes";
-import { FEATURED } from "../data/story";
+import ChapterText from "../components/ChapterText";
 import FloatCards from "../components/FloatCards";
 
 // 대표 프로젝트 한 장(챕터): 화면이 멈춘 채 스크롤하면 노트북 속 화면이 한 장씩 바뀌고,
@@ -20,7 +18,6 @@ const openProject = (i) => window.dispatchEvent(new CustomEvent("open-project", 
 export default function Chapter({ data, flip = false, id, no = 2 }) {
   const wrap = useRef(null), sec = useRef(null), vid = useRef(null), stepRef = useRef(-1);
   const [step, setStep] = useState(reduced ? 0 : -1);
-  const p = projects[data.idx];
   // 첫 화면(메인 화면 이미지 또는 영상)이 있으면 그것부터, 없으면 첫 기능 화면부터 보여줍니다.
   const hasVid = !!(data.video || data.cover);
   // 단계가 바뀌는 진행도: 영상이 있으면 영상 → 1 → 2 → 3, 없으면 바로 1단계부터
@@ -109,11 +106,7 @@ export default function Chapter({ data, flip = false, id, no = 2 }) {
           <FloatCards idx={data.idx} className={flip ? "fc-flip" : ""} />
         </div>
         <div className="chp-text">
-          <p className="st-kicker">PROJECT {String(no).padStart(2, "0")} / {String(FEATURED).padStart(2, "0")}</p>
-          <p className="st-eyebrow">{data.name}{p.details.award && <span className="st-aw">{p.details.award}</span>}</p>
-          <h2 className="st-h2">{data.title.map((t, i) => <span key={i} className="block">{t}{i === data.title.length - 1 && <i className="gd-p" aria-hidden="true" />}</span>)}</h2>
-          <ol className="st-steps">{data.steps.map((s, k) => <li key={k} className={step === k || reduced ? "on" : ""}><b><em>{String(k + 1).padStart(2, "0")}</em>{s.title}<i className="gd-p" aria-hidden="true" /></b><span>{s.text}</span></li>)}</ol>
-          <button type="button" className="st-more" onClick={() => openProject(data.idx)}>자세히 보기 <FaArrowRight aria-hidden="true" /></button>
+          <ChapterText data={data} no={no} step={step} all={reduced} />
         </div>
       </div>
     </section>

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useDragControls, useMotionValue, useSpring } from "motion/react";
 import useEmblaCarousel from "embla-carousel-react";
-import { FaArrowLeft, FaArrowRight, FaArrowsRotate, FaCalendarDays, FaChartPie, FaCheck, FaChevronDown, FaDesktop, FaGithub, FaLightbulb, FaLink, FaMagnifyingGlass, FaRobot, FaServer, FaTriangleExclamation, FaTrophy, FaUserGear, FaUsers, FaWrench } from "react-icons/fa6";
+import { FaArrowDown, FaArrowLeft, FaArrowRight, FaArrowsRotate, FaCalendarDays, FaChartPie, FaCheck, FaChevronDown, FaDatabase, FaDesktop, FaGithub, FaLightbulb, FaLink, FaListCheck, FaLock, FaMagnifyingGlass, FaRobot, FaServer, FaTriangleExclamation, FaTrophy, FaUserGear, FaUsers, FaWrench } from "react-icons/fa6";
 import { projects } from "../../data/projects";
 import { THEMES } from "../../data/themes";
 import { lite, LITE_FX } from "../../lib/env";
@@ -174,6 +174,37 @@ function ApiCards({ items, label }) {
   );
 }
 
+/* ───────────── 기능 설명을 자세히 쓸 때: 필요했던 이유 → 화면 · 서버 · DB에서 한 일 → 결과 ───────────── */
+const HOW_ICON = { 화면: FaDesktop, 서버: FaServer, DB: FaDatabase };
+function HowTo({ f }) {
+  return (
+    <div className="min-w-0 space-y-6">
+      <div>
+        <p className="pm-label !text-accent">왜 필요했나요</p>
+        <p className="mt-1.5 text-[15.5px] leading-[1.85] text-ink/85"><Rich text={f.why} /></p>
+      </div>
+      <div>
+        <p className="pm-label !text-accent">어떻게 동작하나요</p>
+        <dl className="pm-how mt-2.5">
+          {Object.entries(f.how).map(([where, text]) => {
+            const Icon = HOW_ICON[where];
+            return (
+              <div key={where}>
+                <dt><Icon aria-hidden="true" />{where}</dt>
+                <dd><Rich text={text} /></dd>
+              </div>
+            );
+          })}
+        </dl>
+      </div>
+      <div className="pm-role rounded-2xl px-5 py-4">
+        <p className="pm-label !text-accent">그래서</p>
+        <p className="mt-1 text-[15.5px] font-semibold leading-[1.8]"><Rich text={f.outcome} /></p>
+      </div>
+    </div>
+  );
+}
+
 /* ───────────── 담당한 기능: 탭으로 고르면 그 기능의 화면과 설명이 보입니다 ───────────── */
 // 탭 줄은 마우스로 잡고 끌거나, 휠·터치패드로 옆으로 넘기거나, 양 끝 화살표로 넘길 수 있어요.
 // 선택한 탭은 항상 가운데로 옵니다. 아래 이전/다음 버튼으로 기능을 하나씩 넘겨 볼 수도 있어요.
@@ -311,9 +342,9 @@ function Features({ items: all }) {
               <p className="display text-[13px] font-bold text-accent tabular-nums">{String(cur + 1).padStart(2, "0")} / {String(items.length).padStart(2, "0")}</p>
               <h4 className="mt-1 text-[20px] font-extrabold leading-snug tracking-[-0.03em]">{f.heading}</h4>
             </div>
-            <ul className="space-y-1.5">
+            {f.how ? <HowTo f={f} /> : <ul className="space-y-1.5">
               {f.points.map((s) => <li key={s} className="flex gap-2.5 text-[15px] leading-[1.8] text-ink/75"><i className="mt-[0.75em] h-1.5 w-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true" /><span><Rich text={s} /></span></li>)}
-            </ul>
+            </ul>}
           </div>
         </motion.div>
       </AnimatePresence>
@@ -362,6 +393,9 @@ const STEP = {
   solution: ["해결 방법", FaWrench, "accent"],
 };
 
+// 실무 프로젝트: 시스템이 어떻게 동작하는지를 설명하는 이름
+const WORK_STEP = { cause: "막아야 하는 이유", solution: "시스템이 막는 방법" };
+
 // 요구사항이 바뀌었을 때 어떻게 대응했는지: 언제·왜 → 대응 → 결과
 const CSTEP = [["situation", "상황", FaArrowsRotate, "accent"], ["response", "대응", FaWrench, "sun"], ["result", "결과", FaCheck, "mint"]];
 function Collab({ cb }) {
@@ -378,7 +412,7 @@ function Collab({ cb }) {
           <li key={key} className="relative flex gap-4">
             <span className={`z-10 grid h-9 w-9 shrink-0 place-items-center rounded-full text-sm ${TONE[tone]}`}><Icon aria-hidden="true" /></span>
             <div className="min-w-0 pt-0.5">
-              <p className={`w-fit rounded-full px-3 py-0.5 text-[12.5px] font-extrabold ${TONE[tone]}`}>{label}</p>
+              <p className={`w-fit rounded-full px-3 py-0.5 text-[12.5px] font-extrabold ${TONE[tone]}`}>{cb.labels?.[key] ?? label}</p>
               {Array.isArray(cb[key])
                 ? <ul className="mt-2 space-y-1.5">{cb[key].map((t) => <li key={t} className="flex gap-2.5 text-[15.5px] leading-[1.75] text-ink/85"><span className="mt-[0.7em] h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-40" aria-hidden="true" /><span><Rich text={t} /></span></li>)}</ul>
                 : <p className="mt-2 text-[15.5px] leading-[1.85] text-ink/85"><Rich text={cb[key]} /></p>}
@@ -403,11 +437,26 @@ function Problem({ pb, n }) {
           <li key={key} className="relative flex gap-4">
             <span className={`z-10 grid h-9 w-9 shrink-0 place-items-center rounded-full text-sm ${TONE[tone]}`}><Icon aria-hidden="true" /></span>
             <div className="min-w-0 pt-0.5">
-              <p className={`w-fit rounded-full px-3 py-0.5 text-[12.5px] font-extrabold ${TONE[tone]}`}>{label}</p>
-              <p className="mt-2 text-[15.5px] leading-[1.85] text-ink/85"><Rich text={pb[key]} /></p>
+              <p className={`w-fit rounded-full px-3 py-0.5 text-[12.5px] font-extrabold ${TONE[tone]}`}>{(pb.check && WORK_STEP[key]) || label}</p>
+              {Array.isArray(pb[key])
+                ? <ol className="pm-num mt-2.5">{pb[key].map((t) => <li key={t}><span><Rich text={t} /></span></li>)}</ol>
+                : <p className="mt-2 text-[15.5px] leading-[1.85] text-ink/85"><Rich text={pb[key]} /></p>}
+              {key === "situation" && pb.flow && <ol className="pm-num mt-3">{pb.flow.map((t) => <li key={t}><span><Rich text={t} /></span></li>)}</ol>}
             </div>
           </li>
         ))}
+        {pb.check?.length > 0 && (
+          <li className="relative flex gap-4">
+            <span className={`z-10 grid h-9 w-9 shrink-0 place-items-center rounded-full text-sm ${TONE.sun}`}><FaListCheck aria-hidden="true" /></span>
+            <div className="min-w-0 pt-0.5">
+              <p className={`w-fit rounded-full px-3 py-0.5 text-[12.5px] font-extrabold ${TONE.sun}`}>확인한 방법</p>
+              <p className="mt-2 text-[15.5px] leading-[1.85] text-ink/85">아래 상황을 확인하는 자동 테스트가 있습니다.</p>
+              <ul className="mt-1.5 space-y-1.5">
+                {pb.check.map((t) => <li key={t} className="flex gap-2.5 text-[15.5px] leading-[1.75] text-ink/85"><i className="mt-[0.75em] h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-40" aria-hidden="true" /><span>{t}</span></li>)}
+              </ul>
+            </div>
+          </li>
+        )}
         {pb.result?.length > 0 && (
           <li className="relative flex gap-4">
             <span className={`z-10 grid h-9 w-9 shrink-0 place-items-center rounded-full text-sm ${TONE.mint}`}><FaCheck aria-hidden="true" /></span>
@@ -463,7 +512,62 @@ function Intro({ text = "" }) {
 
 // 소개 칸(새 형식): 핵심 한 줄 → 개요 → 불편·해결 → 성과
 const Tech = ({ list }) => list?.length > 0 && <ul className="pm-st-tech">{list.map((x) => <li key={x}>{x}</li>)}</ul>;
+// 개요를 자세히 쓸 때: 배경 → 사용자 → 처리 순서 → 맡은 범위 → 전체 구조 → 현재 상태
+function Overview({ st }) {
+  const { background, users, flow, scope, scale, arch, status } = st.overview;
+  const Tags = ({ items }) => <ul className="pm-arch-tags">{items.map((t) => <li key={t}>{t}</li>)}</ul>;
+  return (
+    <div className="space-y-12">
+      <div>
+        <p className="pm-st-h">{st.headline}<span className="text-accent">.</span></p>
+        <h4 className="pm-ov-h mt-8">배경</h4>
+        <div className="mt-3 max-w-3xl space-y-4">{background.map((t) => <p key={t} className="text-[1.04rem] font-medium leading-[1.9] text-ink/80"><Rich text={t} /></p>)}</div>
+      </div>
+      <div>
+        <h4 className="pm-ov-h">누가 어떻게 쓰나요</h4>
+        <ul className={`mt-4 grid gap-4 ${users.length > 2 ? "lg:grid-cols-3" : "md:grid-cols-2"}`}>
+          {users.map((u) => (
+            <li key={u.who} className="pm-card rounded-3xl p-6">
+              <p className="text-[18px] font-extrabold tracking-[-0.03em]">{u.who}</p>
+              <ul className="mt-3 space-y-2">{u.does.map((t) => <li key={t} className="flex gap-2.5 text-[15px] leading-[1.75] text-ink/80"><FaCheck className="mt-[0.6em] shrink-0 text-[10px] text-accent" aria-hidden="true" /><span>{t}</span></li>)}</ul>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-7 text-[14.5px] font-extrabold">{flow.title}</p>
+        <ol className="pm-ov-flow mt-3">{flow.steps.map((t, k) => <li key={t}><b>{k + 1}</b>{t}</li>)}</ol>
+      </div>
+      <div>
+        <h4 className="pm-ov-h">맡은 범위</h4>
+        <p className="mt-3 max-w-3xl text-[1.04rem] font-medium leading-[1.9] text-ink/80"><Rich text={scope} /></p>
+        {scale && (
+          <ul className={`pm-scale pm-scale-${scale.length}`} aria-label="프로젝트 규모">
+            {scale.map((x) => <li key={x.label} className="pm-card"><p><b>{x.n}</b>개</p><strong>{x.label}</strong><span>{x.note}</span></li>)}
+          </ul>
+        )}
+      </div>
+      <div>
+        <h4 className="pm-ov-h">전체 구조</h4>
+        <div className="pm-arch mt-4">
+          <section><header><FaDesktop aria-hidden="true" /><b>화면</b><span>{arch.frontTech}</span></header><Tags items={arch.front} /></section>
+          <i className="pm-arch-ar" aria-hidden="true"><FaArrowDown /></i>
+          <section className="pm-arch-main"><header><FaServer aria-hidden="true" /><b>API 서버</b><span>{arch.serverTech}</span></header><Tags items={arch.server} /></section>
+          <i className="pm-arch-ar" aria-hidden="true"><FaArrowDown /></i>
+          <div className={`grid gap-3 ${arch.back.length > 2 ? "lg:grid-cols-3" : "md:grid-cols-2"}`}>
+            {arch.back.map((x) => <section key={x.name}><header><b>{x.name}</b></header><p className="mt-1.5 text-[13.5px] font-bold text-accent">{x.tech}</p><p className="mt-1.5 text-[14px] leading-[1.7] text-ink/75">{x.desc}</p></section>)}
+          </div>
+        </div>
+        <p className="mt-4 max-w-3xl text-[15px] leading-[1.8] text-ink/75">{arch.note}</p>
+      </div>
+      <div className="pm-role rounded-3xl px-6 py-5">
+        <h4 className="pm-label !text-accent">현재 상태</h4>
+        <p className="mt-1.5 text-[1.04rem] font-medium leading-[1.8]"><Rich text={status} /></p>
+      </div>
+    </div>
+  );
+}
+
 function Story({ st, award }) {
+  if (st.overview) return <Overview st={st} />;
   return (
     <div className="pm-st">
       <div className="pm-st-top1">
@@ -544,7 +648,7 @@ export default function ProjectModal({ index, onClose, onChange, order }) {
   const stats = p ? [[FaCalendarDays, "기간", periodMain, periodNote], [FaUsers, "인원", d.members], [FaUserGear, "내 역할", d.roleShort], d.contribution && [FaChartPie, "기여도", d.contribution, "포트폴리오 기재 기준"]].filter(Boolean) : [];
   // 데이터가 있는 섹션만 번호를 매겨 보여줍니다.
   const st = p ? d.story : null;
-  const secs = p ? [["intro", "소개"], ["work", "담당 기능"], d.collab?.length && ["collab", "요구사항 대응"], d.problems?.length && ["problems", "문제 해결"], !st && d.techReasons?.length && ["tech", "기술 선택"], !st && ["results", "결과 요약"], d.techStack?.length && ["stack", "기술 스택"]].filter(Boolean) : [];
+  const secs = p ? [["intro", "소개"], ["work", "담당 기능"], d.method && ["method", "개발 방식"], d.collab?.length && ["collab", "요구사항 대응"], d.problems?.length && ["problems", "문제 해결"], !st && d.techReasons?.length && ["tech", "기술 선택"], !st && ["results", "결과 요약"], d.techStack?.length && ["stack", "기술 스택"], d.learned && ["learned", "얻은 것"]].filter(Boolean) : [];
   const no = (k) => String(secs.findIndex(([id]) => id === k) + 1).padStart(2, "0");
   const c = p ? THEMES[index].c : "#2f8cff";
   const on = act ?? secs[0]?.[0];
@@ -613,6 +717,11 @@ export default function ProjectModal({ index, onClose, onChange, order }) {
                     </motion.div>}
                     <motion.h2 variants={item} className="relative max-w-4xl text-[clamp(2rem,4.6vw,3.6rem)] font-extrabold leading-[1.13] tracking-[-0.055em]">{d.modalTitle}</motion.h2>
                     <motion.p variants={item} className="relative mt-4 max-w-2xl text-[17px] leading-relaxed text-white/85">{d.subtitle}</motion.p>
+                    {d.work && (
+                      <motion.div variants={item} className="relative mt-7 flex flex-wrap gap-2">
+                        <p className="inline-flex min-h-10 items-center gap-2 rounded-full bg-white/15 px-4 py-2 text-[13.5px] font-bold text-white"><FaLock className="text-[11px]" aria-hidden="true" />회사 프로젝트로 코드 비공개 · 화면은 가상 데이터로 재구성했습니다</p>
+                      </motion.div>
+                    )}
                     {links.length > 0 && (
                       <motion.div variants={item} className="relative mt-7 flex flex-wrap gap-2">
                         {repos.length > 1 && <p className="w-full text-[13px] font-bold text-white/70">소스 코드 · GitHub 저장소 {repos.length}개</p>}
@@ -673,7 +782,7 @@ export default function ProjectModal({ index, onClose, onChange, order }) {
                     </Block>
 
                     {/* 내가 직접 담당한 기능 */}
-                    <Block root={scroller} id="work" no={no("work")} title="내가 직접 담당한 기능">
+                    <Block root={scroller} id="work" no={no("work")} title={d.work ? "담당한 기능" : "내가 직접 담당한 기능"}>
                       <Features key={index} items={d.myWork} />
                       {d.videoURL && d.modalImages?.length > 0 && (
                         <div className="mt-6">
@@ -685,6 +794,13 @@ export default function ProjectModal({ index, onClose, onChange, order }) {
                       )}
                     </Block>
 
+                    {/* 개발 방식 (실무 프로젝트) */}
+                    {d.method && (
+                      <Block root={scroller} id="method" no={no("method")} title="개발 방식">
+                        <Collab cb={d.method} />
+                      </Block>
+                    )}
+
                     {/* 협업 · 요구사항 대응 */}
                     {d.collab?.length > 0 && (
                       <Block root={scroller} id="collab" no={no("collab")} title="협업과 요구사항 대응">
@@ -694,7 +810,7 @@ export default function ProjectModal({ index, onClose, onChange, order }) {
 
                     {/* 문제와 해결 */}
                     {d.problems?.length > 0 && (
-                      <Block root={scroller} id="problems" no={no("problems")} title="구현 중 발생한 문제와 해결 과정">
+                      <Block root={scroller} id="problems" no={no("problems")} title={d.work ? "주요 문제와 해결 방식" : "구현 중 발생한 문제와 해결 과정"}>
                         <div className="space-y-5">{d.problems.map((pb, k) => <Problem key={pb.title} pb={pb} n={k + 1} />)}</div>
                       </Block>
                     )}
@@ -742,6 +858,13 @@ export default function ProjectModal({ index, onClose, onChange, order }) {
                             </ul>
                           </div>
                         )}
+                      </Block>
+                    )}
+
+                    {/* 얻은 것 (실무 프로젝트) */}
+                    {d.learned && (
+                      <Block root={scroller} id="learned" no={no("learned")} title="얻은 것">
+                        <p className="pm-card rounded-3xl px-6 py-6 text-[16.5px] font-semibold leading-[1.8] text-ink/90 md:px-8"><Rich text={d.learned} /></p>
                       </Block>
                     )}
 

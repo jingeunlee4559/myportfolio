@@ -4,7 +4,7 @@
 
 <br>
 
-**시작한 일에 마침표를 찍는 웹 개발자, 이진근의 포트폴리오입니다.**
+**시작한 일에 마침표를 찍는 풀스택 웹 개발자, 이진근의 포트폴리오입니다.**
 
 <a href="https://myportfolio-steel-delta.vercel.app"><img src="https://img.shields.io/badge/사이트_바로가기-2f8cff?style=for-the-badge&logo=vercel&logoColor=white" alt="사이트 바로가기"></a>
 

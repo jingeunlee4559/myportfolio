@@ -3,7 +3,7 @@ import { FaArrowRight, FaBell } from "react-icons/fa6";
 import { gsap, narrow } from "../lib/gsap";
 import { STATIC_LAYOUT as reduced, onWidthResize, stableVH, LITE_FX as lite } from "../lib/env";
 import { guideZone } from "../lib/guide";
-import { WEBAPP as D, FEATURED } from "../data/story";
+import { WEBAPP as D, kicker } from "../data/story";
 
 // "웹 ▮ 앱" 장면 (YOLO): 가운데 검은 막대가 커지며 화면을 채우고,
 // 반으로 갈라져 왼쪽은 노트북(관리자 웹), 오른쪽은 폰(모바일 앱)이 됩니다.
@@ -105,7 +105,7 @@ export default function WebApp() {
       <div className="wa-word" aria-hidden="true"><span className="wa-l">웹</span><i ref={pill} className="wa-pill" /><span className="wa-r">앱<i className="gd-p" aria-hidden="true" /></span></div>
       <div className="wa-stack">
       <div className="wa-head">
-        <p className="st-kicker">PROJECT 02 / {String(FEATURED).padStart(2, "0")}</p>
+        <p className="st-kicker">{kicker(2)}</p>
         <p className="st-eyebrow justify-center">{D.label}</p>
         <h2 className="st-h2">{D.title}<i className="gd-p" aria-hidden="true" /></h2>
       </div>

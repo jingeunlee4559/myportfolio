@@ -13,6 +13,29 @@ export const WALL = [
 
 // 노트북 화면이 바뀌는 대표 프로젝트 장면
 export const CHAPTERS = {
+  // 실무 프로젝트: 실제 화면 대신 가상의 이름과 데이터로 새로 그린 장면을 씁니다. (components/scenes, 장면 안에 "재구성한 화면" 표시)
+  stay: {
+    idx: 8,
+    work: true,
+    name: "한옥 예약",
+    title: ["예약 신청부터", "입금 확인, 확정까지", "이어지는 예약 사이트"],
+    steps: [
+      { title: "실시간 예약", text: "날짜와 객실을 고르면 숙박일별 요금을 보여줍니다." },
+      { title: "관리자 예약 처리", text: "승인, 거절, 예약 수정, 전화 예약을 처리합니다." },
+      { title: "중복 예약 막기", text: "동시에 신청해도 같은 방은 한 건만 저장됩니다." },
+    ],
+  },
+  order: {
+    idx: 9,
+    work: true,
+    name: "가맹점 발주",
+    title: ["가맹점 주문부터", "본사 승인, 배송까지", "이어지는 발주 시스템"],
+    steps: [
+      { title: "챗봇 주문", text: "문장으로 쓰면 품목과 수량을 찾아 확인 카드로 보여줍니다." },
+      { title: "본사 주문 관리", text: "들어온 주문을 승인하고 배송 기사를 배정합니다." },
+      { title: "기사용 화면", text: "기사는 휴대폰으로 알림을 받고 배송을 처리합니다." },
+    ],
+  },
   talaria: {
     idx: 7,
     name: "Talaria",
@@ -26,32 +49,13 @@ export const CHAPTERS = {
       { img: "/story/project_tal6.webp", title: "회의 요약", text: "회의가 끝나면 정리된 요약을 한 화면에서 봅니다." },
     ],
   },
-  wedding: {
-    idx: 4,
-    name: "웨딩플랜",
-    cover: { img: "/story/project_wd.webp", title: "메인 화면" },
-    title: ["유사도 분석으로", "맞춤 웨딩플랜을", "추천하는 서비스"],
-    steps: [
-      { img: "/story/project_wd7.webp", title: "단계별 입력 · 추천 결과", text: "조건을 세 단계로 나눠 고르고, 추천 결과를 봅니다." },
-      { img: "/story/project_wd2.webp", title: "목록 · 상세 화면", text: "카테고리별 목록과 가격·사진·지도 위치를 보여줍니다." },
-      { img: "/story/project_wd1.webp", title: "캘린더 · 날씨", text: "달력에 내 일정을 보여주고, 날씨도 함께 표시합니다." },
-    ],
-  },
-  // 메인 화면(cover)이 없는 프로젝트는 첫 기능 화면부터 보여줍니다.
-  signal: {
-    idx: 1,
-    name: "AI 신호등",
-    title: ["객체인식 AI 신호등을", "한 화면에서 관리하는", "관제 웹"],
-    steps: [
-      { img: "/story/project_ssg1.webp", title: "신호등 지도 화면", text: "설치된 신호등 위치를 지도 위 핀으로 보여주고, 문제가 생긴 신호등은 이상 내역까지 확인합니다." },
-      { img: "/story/project_ssg2.webp", title: "비교 그래프 화면", text: "일반 신호등과 AI 신호등의 차량 통행량·사고 발생률을 그래프로 비교합니다." },
-      { img: "/story/project_ssg3.webp", title: "목록 화면", text: "지역별 관할서와 이상 내역을 표로 정리해 한눈에 봅니다." },
-    ],
-  },
 };
 
-// 대표 프로젝트 순서 (최신순): 장면 위 "PROJECT 0n / 04" 번호에 씁니다.
-export const FEATURED = 4;
+// 대표 프로젝트: 실무 → 교육과정 순서로 나오고, 번호는 묶음마다 따로 매깁니다.
+export const WORKS = 2;
+export const FEATURED = 2;
+const two = (n) => String(n).padStart(2, "0");
+export const kicker = (no, work) => `${work ? "실무" : "교육과정"} 프로젝트 ${two(no)} / ${two(work ? WORKS : FEATURED)}`;
 
 // 웹 ▮ 앱 장면 (YOLO)
 export const WEBAPP = {
@@ -68,13 +72,15 @@ export const WEBAPP = {
 // 그 밖의 프로젝트 (최신순). short: 접힌 띠에 보이는 짧은 이름
 export const MORE = [
   { idx: 6, img: "/story/project_p1.webp", short: "P들의 여행" },
+  { idx: 4, img: "/story/project_wd.webp", short: "웨딩플랜" },
   { idx: 3, img: "/story/project_read.webp", short: "ReadFit" },
   { idx: 2, img: "/story/project_with2.webp", short: "여행 동행자" },
+  { idx: 1, img: "/story/project_ssg1.webp", short: "AI 신호등" },
   { idx: 0, img: "/story/camomile_main.webp", short: "카모마일" },
 ];
 
 // 상세 창의 이전/다음 순서 (화면에 나오는 순서)
-export const ORDER = [7, 5, 4, 1, 6, 3, 2, 0];
+export const ORDER = [8, 9, 7, 5, 6, 4, 3, 2, 1, 0];
 
 // "2022 실전프로젝트 왕중왕전 대상 · 최우수상" → "대상"처럼 짧게
 export const shortAward = (a) => (a ? [...new Set(a.match(/대상|최우수상|우수상/g))][0] ?? a : null);

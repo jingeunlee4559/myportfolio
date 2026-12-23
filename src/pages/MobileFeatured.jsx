@@ -4,8 +4,9 @@ import { gsap, scrollToTarget } from "../lib/gsap";
 import { reduced } from "../lib/env";
 import { PROFILE } from "../data/profile";
 import { projects } from "../data/projects";
-import { WALL, CHAPTERS, WEBAPP, FEATURED } from "../data/story";
+import { WALL, CHAPTERS, WEBAPP, WORKS, kicker } from "../data/story";
 import MailLine from "../components/MailLine";
+import SceneCard from "../components/scenes/SceneCard";
 
 // ───────────────────────────────────────────────────────────────
 // 휴대폰·태블릿 전용: 히어로 + 대표 프로젝트 4개
@@ -25,15 +26,15 @@ const COLS = 5;
 // 노트북 속 화면 목록: 메인 화면(있으면) → 기능 화면들
 const slidesOf = (c) => [...(c.cover ? [c.cover] : []), ...c.steps.map((s) => ({ img: s.img, title: s.title }))];
 
-// 카드 4장 (PC와 같은 순서·번호). from: 노트북 화면이 들어오는 방향
+// 카드 4장: 실무 2 + 교육과정 2 (PC와 같은 순서·번호). from: 노트북 화면이 들어오는 방향
 const CARDS = [
+  { key: "stay", work: true, idx: CHAPTERS.stay.idx, name: CHAPTERS.stay.name, title: CHAPTERS.stay.title, steps: CHAPTERS.stay.steps, from: "r" },
+  { key: "order", work: true, idx: CHAPTERS.order.idx, name: CHAPTERS.order.name, title: CHAPTERS.order.title, steps: CHAPTERS.order.steps, from: "l" },
   { key: "talaria", idx: CHAPTERS.talaria.idx, name: CHAPTERS.talaria.name, title: CHAPTERS.talaria.title, slides: slidesOf(CHAPTERS.talaria), steps: CHAPTERS.talaria.steps, from: "l" },
   {
     key: "webapp", idx: WEBAPP.idx, name: WEBAPP.label, title: [WEBAPP.title], slides: [{ img: WEBAPP.web.img, title: WEBAPP.web.title }], phone: WEBAPP.app[0].img,
     steps: [{ title: WEBAPP.web.title, text: WEBAPP.web.text }, { title: WEBAPP.app[0].title, text: WEBAPP.app[0].text }], from: "lr",
   },
-  { key: "wedding", idx: CHAPTERS.wedding.idx, name: CHAPTERS.wedding.name, title: CHAPTERS.wedding.title, slides: slidesOf(CHAPTERS.wedding), steps: CHAPTERS.wedding.steps, from: "r" },
-  { key: "signal", idx: CHAPTERS.signal.idx, name: CHAPTERS.signal.name, title: CHAPTERS.signal.title, slides: slidesOf(CHAPTERS.signal), steps: CHAPTERS.signal.steps, from: "l" },
 ];
 
 // 노트북: 화면을 좌우로 넘길 수 있고(scroll-snap), 아래 점으로 몇 번째 화면인지 표시. 화면을 누르면 상세 창이 열림.
@@ -164,10 +165,10 @@ export default function MobileFeatured() {
           <div className="st-shade" aria-hidden="true" />
         </div>
         <div className="st-hero">
-          <h1 aria-label={`시작한 일에 마침표를 찍는 웹 개발자 ${PROFILE.name}입니다.`}>
+          <h1 aria-label={`시작한 일에 마침표를 찍는 풀스택 웹 개발자 ${PROFILE.name}입니다.`}>
             <span className="st-ln" aria-hidden="true"><span>시작한 일에</span></span>
             <span className="st-ln" aria-hidden="true"><span><span className="st-hl">마침표</span>를 찍는</span></span>
-            <span className="st-ln" aria-hidden="true"><span>웹 개발자 {PROFILE.name}입니다<i className="st-dot" /></span></span>
+            <span className="st-ln" aria-hidden="true"><span>풀스택 웹 개발자 <br className="st-br" />{PROFILE.name}입니다<i className="st-dot" /></span></span>
           </h1>
           <div className="st-cta">
             <button type="button" className="st-btn st-btn-w" onClick={() => window.dispatchEvent(new Event("goto-project"))}>프로젝트 보기 <FaArrowRight aria-hidden="true" /></button>
@@ -183,8 +184,10 @@ export default function MobileFeatured() {
         {CARDS.map((card, n) => {
           const award = projects[card.idx]?.details?.award;
           return (
-            <article key={card.key} id={n === 0 ? "featured" : card.key === "wedding" ? "wedding" : card.key === "signal" ? "signal" : undefined} className="mf-card mf-anim" aria-label={`${card.name} 프로젝트`}>
-              {card.phone ? (
+            <article key={card.key} id={n === 0 ? "featured" : undefined} className="mf-card mf-anim" aria-label={`${card.name} 프로젝트`}>
+              {card.work ? (
+                <div className={`mf-dev ${card.from === "r" ? "mf-from-r" : "mf-from-l"}`}><SceneCard kind={card.key} name={card.name} onOpen={() => openProject(card.idx)} /></div>
+              ) : card.phone ? (
                 <div className="mf-dev mf-dev-wa">
                   <Laptop card={card} cls="mf-from-l" />
                   <button type="button" className="mf-ph mf-from-r" onClick={() => openProject(card.idx)} aria-label={`${card.name} 모바일 앱 화면 보기`}>
@@ -195,8 +198,8 @@ export default function MobileFeatured() {
                 <div className="mf-dev"><Laptop card={card} cls={card.from === "r" ? "mf-from-r" : "mf-from-l"} /></div>
               )}
               <div className="mf-text mf-stg">
-                <p className="st-kicker" style={{ "--i": 0 }}>PROJECT {String(n + 1).padStart(2, "0")} / {String(FEATURED).padStart(2, "0")}</p>
-                <p className="st-eyebrow" style={{ "--i": 1 }}>{card.key === "webapp" ? "YOLO" : card.name}{award && <span className="st-aw">{award}</span>}</p>
+                <p className="st-kicker" style={{ "--i": 0 }}>{kicker(card.work ? n + 1 : n + 1 - WORKS, card.work)}</p>
+                <p className="st-eyebrow" style={{ "--i": 1 }}>{card.key === "webapp" ? "YOLO" : card.name}{card.work && <span className="st-aw">실무 · 1인 풀스택 · {projects[card.idx].details.period}</span>}{award && <span className="st-aw">{award}</span>}</p>
                 <h2 className="st-h2" style={{ "--i": 2 }}>{card.title.map((t, i) => <span key={i} className="block">{t}{i === card.title.length - 1 && <i className="gd-p" aria-hidden="true" />}</span>)}</h2>
                 <ol className="st-steps">{card.steps.map((s, k) => <li key={k} style={{ "--i": 3 + k }}><b><em>{String(k + 1).padStart(2, "0")}</em>{s.title}</b><span>{s.text}</span></li>)}</ol>
                 <button type="button" className="st-more" style={{ "--i": 3 + card.steps.length }} onClick={() => openProject(card.idx)}>자세히 보기 <FaArrowRight aria-hidden="true" /></button>

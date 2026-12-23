@@ -128,7 +128,7 @@ export default function About() {
                   <div className="ab-row-in">
                     <p className="ab-period">{e.period}<em>{e.tag}</em></p>
                     <h4 className="ab-title">{e.title}</h4>
-                    <p className="ab-desc">{e.desc}</p>
+                    {e.desc && <p className="ab-desc">{e.desc}</p>}
                     {e.awards && <p className="ab-chips">{e.awards.map((a) => <span key={a}>{a}</span>)}</p>}
                   </div>
                 </li>

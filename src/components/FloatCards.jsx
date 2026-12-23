@@ -5,6 +5,8 @@ import { projects } from "../data/projects";
 export default function FloatCards({ idx, className = "" }) {
   const d = projects[idx].details;
   const period = d.period.replace(/\s*\(.*\)/, "").replace(" - ", " – ");
+  // 실무 프로젝트는 "재구성한 화면" 표시를 가리지 않게 카드를 띄우지 않고, 기간과 역할을 이름 옆 배지로 보여줍니다.
+  if (d.work) return null;
   return (
     <div className={`fc ${className}`} aria-hidden="true">
       <div className="fc-card fc-a">
