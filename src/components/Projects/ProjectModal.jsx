@@ -33,6 +33,15 @@ const Rich = ({ text = "" }) =>
     return t;
   });
 
+// 실무 프로젝트 그림은 640px 이하에서 세로로 다시 그린 그림(-m)을 씁니다. 가로 그림을 줄이면 글자가 읽히지 않습니다.
+const isWork = (src) => src.startsWith("/story/work_");
+const Pic = ({ src, children }) => (
+  <picture className="contents">
+    {isWork(src) && <source media="(max-width: 640px)" srcSet={src.replace(".webp", "-m.webp")} />}
+    {children}
+  </picture>
+);
+
 /* ───────────── 갤러리: 큰 화면 + 썸네일 + 확대 ───────────── */
 function Gallery({ images, title }) {
   const [ref, api] = useEmblaCarousel({ loop: images.length > 1 });
@@ -74,7 +83,10 @@ function Gallery({ images, title }) {
                     <span className="ml-3 truncate display text-[11px] font-semibold text-mute">{title}</span>
                   </div>
                   <button type="button" onClick={() => setZoom(src)} aria-label={`${k + 1}번째 화면 크게 보기`} className="group relative block w-full cursor-zoom-in bg-s2">
-                    <img src={src} alt={`${title} 화면 ${k + 1}`} loading={k < 2 ? "eager" : "lazy"} className="mx-auto block h-[clamp(300px,64vh,700px)] w-full object-contain" />
+                    <Pic src={src}>
+                      <img src={src} alt={`${title} 화면 ${k + 1}`} loading={k < 2 ? "eager" : "lazy"}
+                        className={`mx-auto block w-full object-contain ${isWork(src) ? "aspect-[8/5] max-h-[700px] max-[640px]:aspect-[4/5]" : "h-[clamp(300px,64vh,700px)]"}`} />
+                    </Pic>
                     <span className="pointer-events-none absolute bottom-3 right-3 rounded-full bg-ink/70 px-3 py-1.5 text-xs font-bold text-white opacity-0 backdrop-blur transition group-hover:opacity-100">클릭해서 크게 보기</span>
                   </button>
                 </figure>
@@ -84,8 +96,8 @@ function Gallery({ images, title }) {
         </div>
         {many && (
           <>
-            <button type="button" aria-label="이전 화면" onClick={() => api?.scrollPrev()} className={`${nav} left-3`}><FaArrowLeft aria-hidden="true" /></button>
-            <button type="button" aria-label="다음 화면" onClick={() => api?.scrollNext()} className={`${nav} right-3`}><FaArrowRight aria-hidden="true" /></button>
+            <button type="button" aria-label="이전 화면" onClick={() => api?.scrollPrev()} className={`${nav} left-3 max-[640px]:left-1.5 max-[640px]:h-9 max-[640px]:w-9`}><FaArrowLeft aria-hidden="true" /></button>
+            <button type="button" aria-label="다음 화면" onClick={() => api?.scrollNext()} className={`${nav} right-3 max-[640px]:right-1.5 max-[640px]:h-9 max-[640px]:w-9`}><FaArrowRight aria-hidden="true" /></button>
           </>
         )}
       </div>
@@ -107,7 +119,7 @@ function Gallery({ images, title }) {
       <AnimatePresence>
         {zoom && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }} onClick={() => setZoom(null)} className="fixed inset-0 z-[90] grid cursor-zoom-out place-items-center bg-ink/85 modal-bd p-4 backdrop-blur-md md:p-10" role="dialog" aria-modal="true" aria-label="화면 크게 보기">
-            <motion.img initial={{ scale: 0.92, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} transition={{ duration: 0.4, ease: EASE }} src={zoom} alt={`${title} 확대 화면`} className="max-h-full max-w-full rounded-2xl bg-white object-contain" />
+            <Pic src={zoom}><motion.img initial={{ scale: 0.92, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} transition={{ duration: 0.4, ease: EASE }} src={zoom} alt={`${title} 확대 화면`} className="max-h-full max-w-full rounded-2xl bg-white object-contain" /></Pic>
             <button type="button" onClick={() => setZoom(null)} aria-label="닫기" className="absolute right-5 top-5 grid h-11 w-11 place-items-center rounded-full border border-line bg-[#fff] text-xl leading-none text-[#191f28]">×</button>
           </motion.div>
         )}
@@ -122,7 +134,7 @@ function Zoom({ src, title, onClose }) {
     <AnimatePresence>
       {src && (
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }} onClick={onClose} className="fixed inset-0 z-[90] grid cursor-zoom-out place-items-center bg-ink/85 modal-bd p-4 backdrop-blur-md md:p-10" role="dialog" aria-modal="true" aria-label="화면 크게 보기">
-          <motion.img initial={{ scale: 0.92, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} transition={{ duration: 0.4, ease: EASE }} src={src} alt={`${title} 확대 화면`} className="max-h-full max-w-full rounded-2xl bg-white object-contain" />
+          <Pic src={src}><motion.img initial={{ scale: 0.92, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} transition={{ duration: 0.4, ease: EASE }} src={src} alt={`${title} 확대 화면`} className="max-h-full max-w-full rounded-2xl bg-white object-contain" /></Pic>
           <button type="button" onClick={onClose} aria-label="닫기" className="absolute right-5 top-5 grid h-11 w-11 place-items-center rounded-full border border-line bg-[#fff] text-xl leading-none text-[#191f28]">×</button>
         </motion.div>
       )}
@@ -137,7 +149,7 @@ const Shot = ({ src, title, onZoom, className = "" }) => (
       <span className="ml-2 truncate text-[11px] font-semibold text-mute">{title}</span>
     </div>
     <button type="button" onClick={() => onZoom(src)} aria-label={`${title} 화면 크게 보기`} className="group relative block w-full cursor-zoom-in bg-s2">
-      <img src={src} alt={`${title} 화면`} loading="lazy" className="mx-auto block max-h-[70vh] w-full object-contain" />
+      <Pic src={src}><img src={src} alt={`${title} 화면`} loading="lazy" className={`mx-auto block w-full object-contain ${isWork(src) ? "aspect-[8/5] max-[640px]:aspect-[4/5]" : "max-h-[70vh]"}`} /></Pic>
       <span className="pointer-events-none absolute bottom-3 right-3 rounded-full bg-ink/70 px-3 py-1.5 text-xs font-bold text-white opacity-0 backdrop-blur transition group-hover:opacity-100">크게 보기</span>
     </button>
   </figure>
@@ -350,16 +362,16 @@ function Features({ items: all }) {
       </AnimatePresence>
 
       {/* 이전 / 다음 기능 */}
-      <div className="mt-7 grid grid-cols-2 gap-3">
+      <div className="mt-7 grid gap-3 min-[400px]:grid-cols-2 max-[399px]:[&>span:empty]:hidden">
         {prev ? (
           <button type="button" onClick={() => setCur(cur - 1)} className="pm-card group flex min-w-0 items-center gap-3 rounded-2xl px-4 py-3 text-left transition hover:-translate-y-0.5">
             <FaArrowLeft className="shrink-0 text-xs text-mute transition group-hover:-translate-x-0.5 group-hover:text-accent" aria-hidden="true" />
-            <span className="min-w-0"><span className="block text-[12px] font-bold text-mute">이전 기능</span><span className="block truncate text-[14px] font-extrabold">{prev.heading}</span></span>
+            <span className="min-w-0"><span className="block text-[12px] font-bold text-mute">이전 기능</span><span className="block break-keep text-[14px] font-extrabold sm:truncate">{prev.heading}</span></span>
           </button>
         ) : <span />}
         {next ? (
           <button type="button" onClick={() => setCur(cur + 1)} className="pm-card group flex min-w-0 items-center justify-end gap-3 rounded-2xl px-4 py-3 text-right transition hover:-translate-y-0.5">
-            <span className="min-w-0"><span className="block text-[12px] font-bold text-mute">다음 기능</span><span className="block truncate text-[14px] font-extrabold">{next.heading}</span></span>
+            <span className="min-w-0"><span className="block text-[12px] font-bold text-mute">다음 기능</span><span className="block break-keep text-[14px] font-extrabold sm:truncate">{next.heading}</span></span>
             <FaArrowRight className="shrink-0 text-xs text-mute transition group-hover:translate-x-0.5 group-hover:text-accent" aria-hidden="true" />
           </button>
         ) : <span />}
@@ -762,7 +774,7 @@ export default function ProjectModal({ index, onClose, onChange, order }) {
                     </aside>
                   <motion.div variants={list} initial="hidden" animate="show" className="min-w-0 space-y-24">
                     {/* 핵심 정보 */}
-                    <motion.dl variants={item} className={`pm-strip grid gap-px overflow-hidden rounded-3xl sm:grid-cols-2 ${stats.length > 3 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
+                    <motion.dl variants={item} className={`pm-strip grid gap-px overflow-hidden rounded-3xl ${stats.length > 3 ? "sm:grid-cols-2 lg:grid-cols-4" : "sm:grid-cols-3"}`}>
                       {stats.map(([Icon, k, v, sub]) => {
                         const pct = k === "기여도" ? parseInt(v, 10) : null;
                         return (

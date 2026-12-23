@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { FaArrowRight, FaGithub } from "react-icons/fa6";
 import { gsap, scrollToTarget } from "../lib/gsap";
-import { reduced } from "../lib/env";
+import { reduced, SIMPLE } from "../lib/env";
+import { guide, guideTrack, guideZone } from "../lib/guide";
 import { PROFILE } from "../data/profile";
 import { projects } from "../data/projects";
 import { WALL, CHAPTERS, WEBAPP, WORKS, kicker } from "../data/story";
@@ -143,6 +144,18 @@ export default function MobileFeatured() {
     return () => io.disconnect();
   }, []);
 
+  // PC에서 좁힌 창: 따라다니는 파란 마침표가 있으므로 제목 끝 자리를 알려 줍니다. (휴대폰은 마침표가 그대로 찍혀 있음)
+  useLayoutEffect(() => {
+    if (SIMPLE) return;
+    const dot = () => hero.current?.querySelector(".st-dot");
+    guide.set(dot);
+    const zones = [
+      guideZone(hero.current, dot, { start: "top top", end: "bottom 60%", first: true }),
+      guideTrack(list.current, () => [...(list.current?.querySelectorAll(".mf-intro .gd-p, .st-h2 .gd-p") ?? [])], { line: 0.8, start: "top 60%" }),
+    ];
+    return () => zones.forEach((z) => z.kill());
+  }, []);
+
   // 메뉴의 "프로젝트" · 히어로의 "프로젝트 보기" → 첫 프로젝트 카드로
   useEffect(() => {
     const go = () => {
@@ -184,7 +197,7 @@ export default function MobileFeatured() {
         {CARDS.map((card, n) => {
           const award = projects[card.idx]?.details?.award;
           return (
-            <article key={card.key} id={n === 0 ? "featured" : undefined} className="mf-card mf-anim" aria-label={`${card.name} 프로젝트`}>
+            <article key={card.key} id={n === 0 ? "featured" : undefined} data-pj={card.key} className={`mf-card mf-anim ${card.work ? "mf-work" : ""}`} aria-label={`${card.name} 프로젝트`}>
               {card.work ? (
                 <div className={`mf-dev ${card.from === "r" ? "mf-from-r" : "mf-from-l"}`}><SceneCard kind={card.key} name={card.name} onOpen={() => openProject(card.idx)} /></div>
               ) : card.phone ? (

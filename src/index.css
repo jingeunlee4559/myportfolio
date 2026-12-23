@@ -371,7 +371,7 @@ html:not(.intro-gone) #logoText { opacity: 0; }
 .st-tilt { position: absolute; inset: -35% -25%; perspective: 1600px; }
 .st-wallin { position: absolute; inset: 0; display: flex; gap: 20px; justify-content: center; transform: rotateX(24deg) rotateZ(-13deg) scale(1.08); }
 .st-col { flex: 0 0 clamp(150px, 17vw, 300px); display: flex; flex-direction: column; gap: 20px; will-change: transform; }
-.st-col img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: 50% 0; border-radius: 12px; box-shadow: 0 20px 40px -20px rgba(0,0,0,.6); background: #fff; }
+.st-col img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: 50% 0; border-radius: 12px; background: #fff; }
 .st-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6,10,24,.35) 0%, rgba(6,10,24,.55) 45%, rgba(6,10,24,.9) 100%), radial-gradient(ellipse 70% 60% at 30% 70%, rgba(47,140,255,.28), transparent 70%); }
 .st-screen { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
 .st-scr { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 50%; opacity: 0; background: #eef1f6; }
@@ -515,9 +515,9 @@ video.st-scr, video.chp-scr { object-fit: cover; background: #000; }
 .wa-head .st-kicker, .mp-head .st-kicker { margin-bottom: 8px; }
 
 /* 기기 뒤 프로젝트 색 빛 */
-.st-glow { position: absolute; z-index: 0; right: 4vw; top: 50%; width: 52vw; height: 70vh; transform: translateY(-50%); border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--gc) 22%, transparent), transparent 70%); filter: blur(30px); opacity: 0; pointer-events: none; }
+.st-glow { position: absolute; z-index: 0; right: 4vw; top: 50%; width: 52vw; height: 70vh; transform: translateY(-50%); border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--gc) 22%, transparent), transparent 80%); opacity: 0; pointer-events: none; }
 .chp-dev { position: relative; }
-.chp-glow { position: absolute; z-index: -1; inset: -18% -12%; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--gc) 22%, transparent), transparent 72%); filter: blur(30px); pointer-events: none; }
+.chp-glow { position: absolute; z-index: -1; inset: -18% -12%; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--gc) 22%, transparent), transparent 82%); pointer-events: none; }
 
 /* 떠 있는 정보 카드 */
 .st-float { position: absolute; z-index: 4; left: 0; top: 0; pointer-events: none; }
@@ -1651,10 +1651,10 @@ html.dark .pm-dim { background: rgb(2 6 16 / .82); }
 @keyframes mhUp { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, -50%, 0); } }
 @keyframes mhDown { from { transform: translate3d(0, -50%, 0); } to { transform: translate3d(0, 0, 0); } }
 .mh .st-col { gap: 14px; padding-bottom: 14px; }
-html[data-lite] .mh-flow .st-col { animation: mhUp var(--dur, 50s) linear infinite; will-change: transform; }
-html[data-lite] .mh-flow .st-col:nth-child(even) { animation-name: mhDown; }
-html[data-lite] .mh-pause .st-col { animation-play-state: paused; }
-@media (prefers-reduced-motion: reduce) { html[data-lite] .mh-flow .st-col { animation: none; } }
+.mh-flow .st-col { animation: mhUp var(--dur, 50s) linear infinite; will-change: transform; }
+.mh-flow .st-col:nth-child(even) { animation-name: mhDown; }
+.mh-pause .st-col { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .mh-flow .st-col { animation: none; } }
 
 /* 휴대폰·태블릿: 따라다니는 점이 없으므로, 짧은 라벨(기술 묶음 이름·단계 이름·프로젝트 이름·사진 이름) 끝의 점은 숨기고
    문장으로 끝나는 제목 끝의 파란 마침표만 남깁니다. */
@@ -1791,3 +1791,7 @@ html:not(.dark) .mm { background-color: #f3f7ff; }
 .pm-scale span { display: block; margin-top: 2px; font-size: 13.5px; line-height: 1.5; color: color-mix(in srgb, var(--color-ink) 70%, transparent); }
 @media (max-width: 767px) { .pm-scale-3 li:last-child { grid-column: 1 / -1; } }
 @media (min-width: 768px) { .pm-scale-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .pm-scale-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* 대표 프로젝트 단계 목록: 지금 단계가 아닌 줄도 읽히는 진하기로 */
+.st-chap .st-steps li:not(.on), .chp-text .st-steps li:not(.on) { color: color-mix(in srgb, var(--color-ink) 58%, transparent); }
+.st-past .st-cue { visibility: hidden; }

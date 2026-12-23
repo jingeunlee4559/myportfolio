@@ -1,8 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { FaArrowRight, FaEnvelope, FaGithub } from "react-icons/fa6";
-import { gsap, lenisRef, narrow } from "../lib/gsap";
+import { gsap, lenisRef } from "../lib/gsap";
 import { STATIC_LAYOUT as reduced, onWidthResize, LITE_FX as lite, stableVH } from "../lib/env";
 import { guide, guideZone } from "../lib/guide";
+import { useMedia, COMPACT_MQ } from "../lib/media";
 import { PROFILE } from "../data/profile";
 import { WALL, CHAPTERS } from "../data/story";
 import { THEMES } from "../data/themes";
@@ -16,18 +17,17 @@ import MailLine from "../components/MailLine";
 //  2) 스크롤하면 꽉 찬 화면이 둥근 카드로 줄어들며 예약 화면이 됨
 //  3) 화면이 옆으로 비켜나고, 스크롤하면 그 안에서 예약 한 건이 날짜 선택부터 확정까지 진행됨. 끝에 동시 신청 장면
 // 화면이 멈춘 채(고정) 스크롤 양에 따라 움직이므로, 올리면 거꾸로 되감깁니다.
-// 휴대폰에서는 노트북이 위, 설명이 아래로 갑니다. 모션 줄이기 설정이면 고정 없이 차례로 보여줍니다.
+// 창이 1240px보다 좁으면 지금 단계의 화면 하나만 크게 보여줍니다. 더 좁으면 이 장면 대신 MobileFeatured가 나옵니다. (Featured.jsx)
 // ───────────────────────────────────────────────────────────────
 
 const T = CHAPTERS.stay;
 const COLS = 7;
-const isMobile = narrow;
 
 // 장면(frame)이 바뀌는 진행도: 날짜 선택 → 요금 확인 → 신청 → 관리자 승인 → 확정 → 두 사람이 신청 → 한 건만 저장
 const AT = [0.38, 0.46, 0.54, 0.62, 0.7, 0.79, 0.87];
-const stepOf = (f) => (f < 1 ? -1 : f < 4 ? 0 : f < 6 ? 1 : 2);
+const stepOf = (f) => (f < 4 ? 0 : f < 6 ? 1 : 2);
 // 고정 구간 길이 (화면 높이의 몇 배)
-const PIN = () => (isMobile() ? 4.4 : 5);
+const PIN = () => 3.6;
 // 히어로에서 첫 프로젝트로 넘어가는 앞부분의 시각. 전체 길이의 앞 72%를 기준으로 적은 값을 실제 진행도로 바꿉니다.
 const h = (t) => t * 0.72;
 
@@ -42,8 +42,8 @@ export default function Story() {
   const wrap = useRef(null), prog = useRef(0), frameRef = useRef(0);
   const sec = useRef(null), wall = useRef(null), screen = useRef(null), lap = useRef(null), vid = useRef(null);
   const [frame, setFrame] = useState(0);
-  const step = stepOf(frame);
-  const stRef = useRef(null);
+  const step = stepOf(frame), compact = useMedia(COMPACT_MQ);
+  const stRef = useRef(null), wallSync = useRef(null);
 
   // 히어로 문장 등장 (인트로가 끝난 뒤)
   useEffect(() => {
@@ -70,9 +70,12 @@ export default function Story() {
       const up = i % 2 === 0;
       return gsap.fromTo(col, { yPercent: up ? 0 : -50 }, { yPercent: up ? -50 : 0, duration: 46 + (i % 3) * 9, ease: "none", repeat: -1 });
     });
-    const io = new IntersectionObserver(([e]) => tws.forEach((t) => (e.isIntersecting ? t.resume() : t.pause())));
-    io.observe(wall.current);
-    return () => { io.disconnect(); tws.forEach((t) => t.kill()); };
+    let seen = true, moving = true;
+    // 첫 화면을 떠나 카드로 줄어드는 동안에는 벽을 멈춰서 스크롤 장면에 힘을 씁니다.
+    const sync = () => { const on = seen && prog.current < h(0.03); if (on !== moving) { moving = on; tws.forEach((t) => (on ? t.resume() : t.pause())); } };
+    const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; sync(); });
+    io.observe(wall.current); wallSync.current = sync;
+    return () => { io.disconnect(); wallSync.current = null; tws.forEach((t) => t.kill()); };
   }, []);
 
   // 스크롤 연출
@@ -97,12 +100,13 @@ export default function Story() {
       const tl = gsap.timeline({
         defaults: { ease: "none" },
         scrollTrigger: {
-          trigger: wrap.current, start: "top top", end: () => `+=${stableVH() * PIN()}`, pin: sec.current, scrub: 0.8, anticipatePin: 1, invalidateOnRefresh: true,
+          trigger: wrap.current, start: "top top", end: () => `+=${stableVH() * PIN()}`, pin: sec.current, scrub: 0.35, anticipatePin: 1, invalidateOnRefresh: true,
           // 화면 크기가 바뀌면(휴대폰 ↔ 컴퓨터 포함) 시작·끝 자리를 다시 계산하고, 지금 진행도에 맞는 자리로 맞춤
           onRefresh: () => { measure(); apply(); },
           onUpdate: (st) => {
             const p = st.progress, f = AT.filter((t) => p >= t).length;
-            prog.current = p;
+            prog.current = p; wallSync.current?.();
+            sec.current.classList.toggle("st-past", p > h(0.06)); // 첫 화면을 지나면 SCROLL 표시를 확실히 끔
             if (f !== frameRef.current) { frameRef.current = f; setFrame(f); }
           },
         },
@@ -113,7 +117,7 @@ export default function Story() {
         const el = sec.current, p = prog.current, s = stepOf(frameRef.current);
         if (p < h(0.05)) return el.querySelector(".st-dot");
         if (p < h(0.31)) return el.querySelector(".st-bridge .gd-p");
-        return s < 0 ? el.querySelector(".st-chap .st-h2 .gd-p") : el.querySelectorAll(".st-chap .st-steps .gd-p")[s];
+        return p < AT[0] ? el.querySelector(".st-chap .st-h2 .gd-p") : el.querySelectorAll(".st-chap .st-steps .gd-p")[s];
       };
       guide.set(target);
       guideZone(wrap.current, target, { start: "top top", end: "bottom 40%", first: true });
@@ -168,7 +172,7 @@ export default function Story() {
         </div>
         <div className="st-shade" aria-hidden="true" />
         <div ref={screen} className="st-screen">
-          <div ref={vid} className="st-win"><StayStage frame={frame} /></div>
+          <div ref={vid} className="st-win"><StayStage frame={frame} compact={compact} /></div>
         </div>
       </div>
 

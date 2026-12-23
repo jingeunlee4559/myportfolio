@@ -71,10 +71,10 @@ function Driver({ f }) {
 
 const WINS = [["점주", "가맹점 몰", Mall], ["본사", "관리자", Hq], ["기사", "휴대폰", Driver]];
 
-export default function OrderStage({ frame, compact = false, ...rest }) {
+export default function OrderStage({ frame, compact = false, min, ...rest }) {
   const at = orderAt(frame);
   return (
-    <Fit w={compact ? 320 : 940} h={compact ? 526 : 590} role="img" aria-label="가맹점 발주: 점주가 챗봇에 쓴 주문이 본사 승인과 기사 배정을 거쳐 배송 완료까지 세 화면을 지나가는 재구성 화면" {...rest}>
+    <Fit className="scn-open" min={min} w={compact ? 320 : 940} h={compact ? 526 : 590} role="img" aria-label="가맹점 발주: 점주가 챗봇에 쓴 주문이 본사 승인과 기사 배정을 거쳐 배송 완료까지 세 화면을 지나가는 재구성 화면" {...rest}>
       <div className={`od ${compact ? "od-m" : ""}`} data-f={frame} data-at={frame ? at : "all"} aria-hidden="true">
         {WINS.map(([who, where, Body], i) => (
           <div key={who} className={`od-win od-w${i} ${frame === 0 || at === i ? "on" : ""}`}>

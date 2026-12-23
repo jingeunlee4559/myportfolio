@@ -30,7 +30,7 @@ export default function SceneCard({ kind, name, onOpen }) {
   const last = (i) => (i === seg.length - 1 ? 7 : seg[i + 1][1] - 1);
   return (
     <div ref={box} className={`mf-scene mf-scene-${kind}`}>
-      <button type="button" className="mf-scene-b" onClick={onOpen} aria-label={`${name} 자세히 보기`}><Stage frame={frame} compact /></button>
+      <button type="button" className="mf-scene-b" onClick={onOpen} aria-label={`${name} 자세히 보기`}><Stage frame={frame} compact min={kind === "stay" ? 280 : 270} /></button>
       <div className="mf-seg">{seg.map(([t], i) => <button key={t} type="button" className={i === cur ? "on" : ""} aria-pressed={i === cur} onClick={() => { stopped.current = true; setFrame(last(i)); }}>{t}</button>)}</div>
     </div>
   );

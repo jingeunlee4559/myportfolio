@@ -96,11 +96,11 @@ function Guest({ who, end, win }) {
   );
 }
 
-export default function StayStage({ frame, compact = false }) {
+export default function StayStage({ frame, compact = false, min }) {
   const race = frame >= 6, end = frame >= 7;
   const now = race ? 5 : frame; // 진행 줄에서 켜진 칸 수
   return (
-    <Fit w={compact ? 400 : 1000} h={compact ? 520 : 620} className="scn-round" role="img" aria-label="한옥 예약: 날짜 선택, 요금 확인, 신청, 관리자 승인, 확정으로 이어지고 같은 방을 동시에 신청하면 한 건만 저장되는 재구성 화면">
+    <Fit min={min} w={compact ? 400 : 1000} h={compact ? 520 : 620} className="scn-round" role="img" aria-label="한옥 예약: 날짜 선택, 요금 확인, 신청, 관리자 승인, 확정으로 이어지고 같은 방을 동시에 신청하면 한 건만 저장되는 재구성 화면">
       <div className={`sy ${compact ? "sy-m" : ""} ${race ? "is-race" : ""}`} data-f={frame} aria-hidden="true">
         <div className="sy-top">
           <ol className="sy-rail" style={{ "--p": Math.max(0, now - 1) / 4 }}>
